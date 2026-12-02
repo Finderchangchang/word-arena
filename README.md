@@ -6,7 +6,6 @@
 
 - **在线试玩**：https://finderchangchang.github.io/word-arena/
 - **下载单文件**：去 [Releases](https://github.com/Finderchangchang/word-arena/releases/latest) 下载 `word-arena.html`，拷到一体机上双击就能玩。不用联网，也不用安装。
-- **宣传视频**：Releases 里的 `word-arena-promo.mp4`，57 秒，录的是一局完整对战。
 
 ## 能干什么
 
@@ -46,3 +45,7 @@ npm run build   # 产物 dist/index.html（单文件），同时复制出 dist/�
 这个项目是用 AI 多 agent 协作写出来的：一个主控负责拆活、定公共类型、做验收，其他 agent 按文件分工，分别做引擎、音效、战斗界面、菜单、词表管理和美术。分工规则写在 [AGENTS.md](AGENTS.md) 里。
 
 `scripts/record-promo.mjs` 是录宣传视频用的脚本：它用无头 Edge 跑一局演示对战，直接从游戏的 Web Audio 输出里录声音。
+
+## 许可
+
+[MIT](LICENSE)。学校、老师随便用，随便改。
