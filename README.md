@@ -4,7 +4,7 @@
 
 ![对战画面](docs/img/battle.jpg)
 
-- **在线试玩**：https://finderchangchang.github.io/word-arena/
+- **在线试玩**：https://jiegex.com/word-arena/
 - **下载单文件**：去 [Releases](https://github.com/Finderchangchang/word-arena/releases/latest) 下载 `word-arena.html`，拷到一体机上双击就能玩。不用联网，也不用安装。
 
 ## 能干什么
