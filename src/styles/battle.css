@@ -257,3 +257,45 @@
 @keyframes bt-fall { to { transform: translateY(92px) rotate(70deg); opacity: .48; filter: brightness(.45); } }
 @keyframes bt-winner-pose { to { transform: translateY(-8px) scale(1.035); filter: brightness(1.35); } }
 @keyframes bt-ko-slam { 0% { opacity: 0; transform: translate(-50%,-50%) scale(3.4) rotate(12deg); } 65% { opacity: 1; transform: translate(-50%,-50%) scale(.88) rotate(-5deg); } 100% { opacity: 1; transform: translate(-50%,-50%) scale(1) rotate(-5deg); } }
+
+/* 高连击里程碑横幅 & 属性命中粒子/冲击波 */
+.bt-milestone { position: absolute; top: 148px; z-index: 20; padding: 8px 26px; font: 900 42px/1.15 var(--font-cn); color: #fff; background: linear-gradient(90deg, rgba(255,106,36,.92), rgba(255,210,63,.95)); -webkit-text-stroke: 1.5px #2e1222; text-shadow: 0 3px 8px rgba(0,0,0,.45); clip-path: polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%); box-shadow: 0 0 26px rgba(255,196,52,.65); white-space: nowrap; animation: bt-milestone-pop 1.05s cubic-bezier(.16,.88,.32,1) forwards; }
+.bt-milestone-p1 { left: 260px; }
+.bt-milestone-p2 { right: 260px; }
+.bt-spark-burst { position: absolute; z-index: 16; top: 312px; width: 0; height: 0; pointer-events: none; }
+.bt-spark-p1 { left: 360px; }
+.bt-spark-p2 { right: 360px; }
+.bt-sp { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; opacity: 0; }
+.bt-spark-fire .bt-sp { background: #ffb83a; box-shadow: 0 0 12px #ff5426; }
+.bt-spark-ice .bt-sp { background: #b8f6ff; border-radius: 2px; box-shadow: 0 0 12px #2fc8ff; }
+.bt-spark-thunder .bt-sp { background: #fff3a8; box-shadow: 0 0 14px #ffd23f; }
+.bt-spark-steel .bt-sp { background: #e2d8ff; box-shadow: 0 0 12px #a78bff; }
+.bt-sp-0 { animation: bt-sp-0 .46s ease-out forwards; }
+.bt-sp-1 { animation: bt-sp-1 .46s ease-out forwards; }
+.bt-sp-2 { animation: bt-sp-2 .46s ease-out forwards; }
+.bt-sp-3 { animation: bt-sp-3 .46s ease-out forwards; }
+.bt-sp-4 { animation: bt-sp-4 .46s ease-out forwards; }
+.bt-sp-5 { animation: bt-sp-5 .46s ease-out forwards; }
+.bt-sp-6 { animation: bt-sp-6 .48s ease-out forwards; }
+.bt-sp-7 { animation: bt-sp-7 .48s ease-out forwards; }
+.bt-sp-8 { animation: bt-sp-8 .5s ease-out forwards; }
+.bt-sp-9 { animation: bt-sp-9 .5s ease-out forwards; }
+.bt-shockwave { position: absolute; z-index: 15; top: 235px; width: 150px; height: 150px; border-radius: 50%; border: 6px solid #ffd95b; opacity: 0; pointer-events: none; animation: bt-shockwave .44s ease-out forwards; }
+.bt-shock-p1 { left: 285px; }
+.bt-shock-p2 { right: 285px; }
+.bt-shock-fire { border-color: #ff7b36; box-shadow: 0 0 24px #ff5426; }
+.bt-shock-ice { border-color: #7eeeff; box-shadow: 0 0 24px #2fc8ff; }
+.bt-shock-thunder { border-color: #ffe36b; box-shadow: 0 0 24px #ffd23f; }
+.bt-shock-steel { border-color: #cdbaff; box-shadow: 0 0 24px #a78bff; }
+@keyframes bt-milestone-pop { 0% { opacity: 0; transform: translateY(16px) scale(.65); } 16% { opacity: 1; transform: translateY(0) scale(1.06); } 75% { opacity: 1; transform: translateY(-6px) scale(1); } 100% { opacity: 0; transform: translateY(-34px) scale(.92); } }
+@keyframes bt-shockwave { 0% { opacity: .95; transform: scale(.3); } 100% { opacity: 0; transform: scale(2.1); } }
+@keyframes bt-sp-0 { 0% { opacity: 1; transform: translate(0,0) scale(1); } 100% { opacity: 0; transform: translate(92px,-34px) scale(.3); } }
+@keyframes bt-sp-1 { 0% { opacity: 1; transform: translate(0,0) scale(1); } 100% { opacity: 0; transform: translate(-88px,-42px) scale(.3); } }
+@keyframes bt-sp-2 { 0% { opacity: 1; transform: translate(0,0) scale(1); } 100% { opacity: 0; transform: translate(68px,64px) scale(.25); } }
+@keyframes bt-sp-3 { 0% { opacity: 1; transform: translate(0,0) scale(1); } 100% { opacity: 0; transform: translate(-74px,58px) scale(.25); } }
+@keyframes bt-sp-4 { 0% { opacity: 1; transform: translate(0,0) scale(1); } 100% { opacity: 0; transform: translate(12px,-98px) scale(.3); } }
+@keyframes bt-sp-5 { 0% { opacity: 1; transform: translate(0,0) scale(1); } 100% { opacity: 0; transform: translate(-18px,92px) scale(.3); } }
+@keyframes bt-sp-6 { 0% { opacity: 1; transform: translate(0,0) scale(1); } 100% { opacity: 0; transform: translate(118px,18px) scale(.2); } }
+@keyframes bt-sp-7 { 0% { opacity: 1; transform: translate(0,0) scale(1); } 100% { opacity: 0; transform: translate(-116px,12px) scale(.2); } }
+@keyframes bt-sp-8 { 0% { opacity: 1; transform: translate(0,0) scale(1); } 100% { opacity: 0; transform: translate(58px,-92px) scale(.2); } }
+@keyframes bt-sp-9 { 0% { opacity: 1; transform: translate(0,0) scale(1); } 100% { opacity: 0; transform: translate(-56px,-90px) scale(.2); } }

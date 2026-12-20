@@ -1,5 +1,6 @@
 import type { MountFn } from '../../app';
 import { CHARACTERS } from '../../characters';
+import { computeBadges } from '../../core/milestones';
 import { DEFAULT_CONFIG, type BattleParams, type PlayerId, type ResultParams } from '../../core/types';
 import { h, onTap } from '../common/dom';
 
@@ -65,7 +66,7 @@ function pct(n: number): string {
   return Math.round(n * 100) + '%';
 }
 
-function scoreCard(id: PlayerId, data: ResultParams, isWinner: boolean, isDraw: boolean): HTMLElement {
+function scoreCard(id: PlayerId, data: ResultParams, isWinner: boolean, isDraw: boolean, badges: string[]): HTMLElement {
   const battle = data.battle;
   const sum = data.summary.players[id];
   const ch = CHARACTERS[battle.chars[id]];
@@ -115,6 +116,9 @@ function scoreCard(id: PlayerId, data: ResultParams, isWinner: boolean, isDraw: 
           h('span', { class: 'sc-score-en display' }, ch.nameEn),
         ),
         h('div', { class: 'sc-score-name' }, (battle.names[id] || '').trim() ? name : id.toUpperCase()),
+        badges.length
+          ? h('div', { class: 'sc-award-row' }, badges.map((b) => h('span', { class: 'sc-award-badge' }, b)))
+          : null,
         h('div', { class: 'sc-acc-num display' }, pct(sum.accuracy)),
         h('div', { class: 'sc-acc-bar' }, accFill),
         h('div', { class: 'sc-score-stats' },
@@ -175,10 +179,11 @@ export const mountResult: MountFn = (root, ctx, params) => {
       h('div', { class: 'sc-result-sub cn-strong' }, sub),
     ),
   );
+  const badges = computeBadges(data.summary, data.battle.config.maxHp || 2000);
   root.appendChild(
     h('div', { class: 'sc-result-cols' },
-      scoreCard('p1', data, winner === 'p1', isDraw),
-      scoreCard('p2', data, winner === 'p2', isDraw),
+      scoreCard('p1', data, winner === 'p1', isDraw, badges.p1),
+      scoreCard('p2', data, winner === 'p2', isDraw, badges.p2),
     ),
   );
   root.appendChild(
