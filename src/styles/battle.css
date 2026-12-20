@@ -257,3 +257,8 @@
 @keyframes bt-fall { to { transform: translateY(92px) rotate(70deg); opacity: .48; filter: brightness(.45); } }
 @keyframes bt-winner-pose { to { transform: translateY(-8px) scale(1.035); filter: brightness(1.35); } }
 @keyframes bt-ko-slam { 0% { opacity: 0; transform: translate(-50%,-50%) scale(3.4) rotate(12deg); } 65% { opacity: 1; transform: translate(-50%,-50%) scale(.88) rotate(-5deg); } 100% { opacity: 1; transform: translate(-50%,-50%) scale(1) rotate(-5deg); } }
+
+.bt-panel-ai .bt-option,
+.bt-super-p2.bt-ai-controlled {
+  pointer-events: none;
+}

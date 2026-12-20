@@ -1,9 +1,12 @@
 import type { MountFn } from '../../app';
 import { CHARACTERS, CHARACTER_IDS } from '../../characters';
+import { aiDisplayName } from '../../core/ai';
 import { loadLists } from '../../core/storage';
 import type {
+  AiDifficulty,
   BattleParams,
   CharacterId,
+  OpponentType,
   PlayerId,
   QuestionMode,
   WordList,
@@ -40,6 +43,17 @@ const FILTER_ITEMS: { value: GradeFilter; label: string }[] = [
   { value: 'mine', label: '我的' },
 ];
 
+const OPPONENT_ITEMS: { value: OpponentType; label: string }[] = [
+  { value: 'human', label: '双人对战' },
+  { value: 'ai', label: '人机对战' },
+];
+
+const AI_DIFF_ITEMS: { value: AiDifficulty; label: string }[] = [
+  { value: 'easy', label: '简单' },
+  { value: 'normal', label: '标准' },
+  { value: 'hard', label: '困难' },
+];
+
 function matchFilter(list: WordList, filter: GradeFilter): boolean {
   if (filter === 'all') return true;
   if (filter === 'mine') return !list.builtin;
@@ -66,6 +80,13 @@ export const mountSetup: MountFn = (root, ctx) => {
   let p2Char: CharacterId = ctx.settings.chars.p2;
   let nameP1 = ctx.settings.names.p1 || '';
   let nameP2 = ctx.settings.names.p2 || '';
+  let opponent: OpponentType = ctx.settings.opponent === 'ai' ? 'ai' : 'human';
+  let aiDifficulty: AiDifficulty =
+    ctx.settings.aiDifficulty === 'easy' ||
+    ctx.settings.aiDifficulty === 'normal' ||
+    ctx.settings.aiDifficulty === 'hard'
+      ? ctx.settings.aiDifficulty
+      : 'normal';
 
   let toastTimer = 0;
 
@@ -74,6 +95,8 @@ export const mountSetup: MountFn = (root, ctx) => {
       lastListId: selectedId,
       chars: { p1: p1Char, p2: p2Char },
       names: { p1: nameP1, p2: nameP2 },
+      opponent: opponent,
+      aiDifficulty: aiDifficulty,
       config: {
         ...ctx.settings.config,
         mode: mode,
@@ -282,7 +305,34 @@ export const mountSetup: MountFn = (root, ctx) => {
     },
   }) as HTMLInputElement;
 
+  const p2Lab = h('div', { class: 'sc-player-lab sc-p2' }, opponent === 'ai' ? 'P2 · AI' : 'P2');
+  const aiDiffGroup = chipRow(AI_DIFF_ITEMS, () => aiDifficulty, (v) => {
+    aiDifficulty = v;
+    syncOpponentUi();
+  });
+  aiDiffGroup.classList.add('sc-ai-diff-row');
+
+  const syncOpponentUi = () => {
+    const isAi = opponent === 'ai';
+    p2Lab.textContent = isAi ? 'P2 · AI' : 'P2';
+    aiDiffGroup.className = 'sc-chip-row sc-ai-diff-row' + (isAi ? '' : ' sc-hidden');
+    name2.disabled = isAi;
+    name2.placeholder = isAi ? aiDisplayName(aiDifficulty) : 'P2（可不填）';
+    name2.className = 'sc-name-input' + (isAi ? ' sc-name-disabled' : '');
+  };
+
+  const oppRow = chipRow(OPPONENT_ITEMS, () => opponent, (v) => {
+    opponent = v;
+    syncOpponentUi();
+  });
+  const modeInline = h('div', { class: 'sc-opponent-row' }, oppRow, aiDiffGroup);
+  syncOpponentUi();
+
   const right = h('div', { class: 'panel sc-setup-right' },
+    h('div', { class: 'sc-sec' },
+      h('div', { class: 'sc-sec-title cn-strong' }, '对战模式'),
+      modeInline,
+    ),
     h('div', { class: 'sc-sec' },
       h('div', { class: 'sc-sec-title cn-strong' }, '题型'),
       chipRow(MODE_ITEMS, () => mode, (v) => { mode = v; }),
@@ -299,7 +349,7 @@ export const mountSetup: MountFn = (root, ctx) => {
       h('div', { class: 'sc-sec-title cn-strong' }, '选角色'),
       h('div', { class: 'sc-player-lab sc-p1' }, 'P1'),
       charRow('p1', () => p1Char, (id) => { p1Char = id; }),
-      h('div', { class: 'sc-player-lab sc-p2' }, 'P2'),
+      p2Lab,
       charRow('p2', () => p2Char, (id) => { p2Char = id; }),
     ),
     h('div', { class: 'sc-sec sc-sec-names' },
@@ -345,7 +395,9 @@ export const mountSetup: MountFn = (root, ctx) => {
       words: picked.words,
       config: config,
       chars: { p1: p1Char, p2: p2Char },
-      names: { p1: nameP1, p2: nameP2 },
+      names: { p1: nameP1, p2: opponent === 'ai' ? '' : nameP2 },
+      opponent: opponent,
+      aiDifficulty: aiDifficulty,
     };
     ctx.go('battle', params);
   });

@@ -7,6 +7,7 @@ import {
   loadLists,
   loadSettings,
   saveList,
+  saveSettings,
 } from '../src/core/storage';
 import { DEFAULT_CONFIG, type WordList } from '../src/core/types';
 
@@ -156,5 +157,21 @@ describe('storage', () => {
     expect(users[0].id).toBe('u-new');
     expect(users[1].id).toBe('u-old');
     expect(users[0].updatedAt).toBeGreaterThan(users[1].updatedAt);
+  });
+
+  it('persists opponent and aiDifficulty settings with safe defaults', () => {
+    const def = loadSettings();
+    expect(def.opponent).toBe('human');
+    expect(def.aiDifficulty).toBe('normal');
+
+    saveSettings({ ...def, opponent: 'ai', aiDifficulty: 'hard' });
+    const loaded = loadSettings();
+    expect(loaded.opponent).toBe('ai');
+    expect(loaded.aiDifficulty).toBe('hard');
+
+    ls().setItem('wordarena.settings.v1', JSON.stringify({ opponent: 'invalid', aiDifficulty: 'ultra' }));
+    const fallback = loadSettings();
+    expect(fallback.opponent).toBe('human');
+    expect(fallback.aiDifficulty).toBe('normal');
   });
 });

@@ -161,6 +161,12 @@ export interface IBattleEngine {
 
 export type CharacterId = 'blaze' | 'frost' | 'volt' | 'titan';
 
+/** human：双人同屏对战；ai：人机对战（P2 由 AI 控制） */
+export type OpponentType = 'human' | 'ai';
+
+/** AI 难度档位：简单 / 标准 / 困难 */
+export type AiDifficulty = 'easy' | 'normal' | 'hard';
+
 export interface BattleParams {
   listId: string;
   listName: string;
@@ -168,6 +174,8 @@ export interface BattleParams {
   config: BattleConfig;
   chars: Record<PlayerId, CharacterId>;
   names: Record<PlayerId, string>; // 玩家名字，空串时界面显示「P1」「P2」
+  opponent?: OpponentType; // 缺省视为 'human'，保持向后兼容
+  aiDifficulty?: AiDifficulty; // opponent === 'ai' 时生效，缺省视为 'normal'
 }
 
 export interface ResultParams {
@@ -182,4 +190,6 @@ export interface Settings {
   names: Record<PlayerId, string>;
   muted: boolean;
   bgm: boolean; // 背景音乐开关
+  opponent?: OpponentType;
+  aiDifficulty?: AiDifficulty;
 }

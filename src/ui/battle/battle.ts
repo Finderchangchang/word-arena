@@ -1,4 +1,5 @@
 import type { MountFn } from '../../app';
+import { aiDisplayName, createAiController } from '../../core/ai';
 import { createBattle } from '../../core/engine';
 import { mulberry32 } from '../../core/rng';
 import { loadLists } from '../../core/storage';
@@ -40,13 +41,17 @@ function questionSize(q: Question): string {
 function textSize(text: string): string { return text.length > 18 ? 'bt-option-xs' : text.length > 11 ? 'bt-option-sm' : ''; }
 
 function healthHud(player: PlayerId, char: CharacterDef, params: BattleParams) {
+  const isAi = player === 'p2' && params.opponent === 'ai';
+  const displayName = isAi
+    ? aiDisplayName(params.aiDifficulty || 'normal')
+    : params.names[player] || (player === 'p1' ? '玩家一' : '玩家二');
   const fill = h('div', { class: 'bt-hp-fill' });
   const trail = h('div', { class: 'bt-hp-trail' });
   const hpText = h('span', { class: 'bt-hp-text' }, `${params.config.maxHp} / ${params.config.maxHp}`);
   const health = h('div', { class: 'bt-health' }, trail, fill, h('div', { class: 'bt-hp-stripes' }), hpText);
   const identity = h('div', { class: 'bt-identity' },
     h('strong', { class: 'bt-char-zh' }, char.nameZh),
-    h('div', { class: 'bt-char-copy' }, h('span', { class: 'bt-char-en display' }, char.nameEn), h('small', null, params.names[player] || (player === 'p1' ? '玩家一' : '玩家二'))),
+    h('div', { class: 'bt-char-copy' }, h('span', { class: 'bt-char-en display' }, char.nameEn), h('small', null, displayName)),
   );
   const shields = h('div', { class: 'bt-shields' });
   for (let i = 0; i < params.config.shields; i += 1) shields.appendChild(h('i', { class: 'bt-shield' }, '◆'));
@@ -54,7 +59,7 @@ function healthHud(player: PlayerId, char: CharacterDef, params: BattleParams) {
   for (let i = 0; i < params.config.superCharge; i += 1) charge.appendChild(h('i', { class: 'bt-charge-cell' }));
   const combo = h('div', { class: 'bt-combo display' }, 'COMBO ×0');
   const resources = h('div', { class: 'bt-resources' }, h('span', { class: 'bt-resource-label' }, '护盾'), shields, h('span', { class: 'bt-resource-label bt-charge-label' }, '能量'), charge);
-  const hud = h('div', { class: `bt-hud bt-hud-${player}` }, h('div', { class: 'bt-player-tag display' }, player.toUpperCase()), health, h('div', { class: 'bt-hud-meta' }, identity, resources, combo));
+  const hud = h('div', { class: `bt-hud bt-hud-${player}` }, h('div', { class: 'bt-player-tag display' }, isAi ? 'AI' : player.toUpperCase()), health, h('div', { class: 'bt-hud-meta' }, identity, resources, combo));
   return { hud, fill, trail, hpText, combo, shields, charge };
 }
 
@@ -66,20 +71,22 @@ function makeActor(player: PlayerId, char: CharacterDef) {
 }
 
 function makePanel(player: PlayerId, char: CharacterDef, params: BattleParams) {
+  const isAi = player === 'p2' && params.opponent === 'ai';
+  const displayName = isAi ? aiDisplayName(params.aiDifficulty || 'normal') : params.names[player] || char.nameZh;
   const secs = h('strong', { class: 'bt-timer-seconds' }, String(params.config.timePerQuestion));
   const timerFill = h('i', { class: 'bt-timer-fill' });
   const timer = h('div', { class: `bt-timer${params.config.timePerQuestion === 0 ? ' bt-hidden' : ''}` }, secs, h('div', { class: 'bt-timer-track' }, timerFill));
-  const label = h('div', { class: 'bt-panel-player' }, h('span', { class: 'bt-panel-badge display' }, player.toUpperCase()), h('strong', null, params.names[player] || char.nameZh));
+  const label = h('div', { class: 'bt-panel-player' }, h('span', { class: 'bt-panel-badge display' }, isAi ? 'AI' : player.toUpperCase()), h('strong', null, displayName));
   const prompt = h('div', { class: 'bt-prompt bt-prompt-ready' }, '准备迎战');
   const options: HTMLButtonElement[] = [];
   const grid = h('div', { class: 'bt-options' });
   for (let i = 0; i < 4; i += 1) {
-    const button = h('button', { class: 'bt-option', type: 'button', disabled: true }, h('span', { class: 'bt-key' }, KEYS[player][i]), h('span', { class: 'bt-option-copy' }, '—'), h('span', { class: 'bt-mark' }));
+    const button = h('button', { class: 'bt-option', type: 'button', disabled: true }, h('span', { class: 'bt-key' }, isAi ? String(i + 1) : KEYS[player][i]), h('span', { class: 'bt-option-copy' }, '—'), h('span', { class: 'bt-mark' }));
     options.push(button); grid.appendChild(button);
   }
   const feedback = h('div', { class: 'bt-feedback' });
-  const panel = h('section', { class: `bt-question-panel panel bt-panel-${player}` }, h('div', { class: 'bt-panel-glow' }), h('div', { class: 'bt-panel-head' }, label, timer), prompt, grid, feedback);
-  const superButton = h('button', { class: `bt-super-button bt-super-${player}`, type: 'button', disabled: true }, h('span', { class: 'bt-super-main' }, '大招'), h('small', null, char.superZh));
+  const panel = h('section', { class: `bt-question-panel panel bt-panel-${player}${isAi ? ' bt-panel-ai' : ''}` }, h('div', { class: 'bt-panel-glow' }), h('div', { class: 'bt-panel-head' }, label, timer), prompt, grid, feedback);
+  const superButton = h('button', { class: `bt-super-button bt-super-${player}${isAi ? ' bt-ai-controlled' : ''}`, type: 'button', disabled: true }, h('span', { class: 'bt-super-main' }, '大招'), h('small', null, char.superZh));
   return { panel, prompt, options, timer, secs, timerFill, feedback, superButton };
 }
 
@@ -260,23 +267,46 @@ export const mountBattle: MountFn = (root, ctx, incoming: BattleParams | undefin
     if (paused || koStarted || engine.state.status !== 'fighting' || !engine.state.players[player].superReady) return;
     events(engine.releaseSuper(player, performance.now()));
   };
+  const isAi = params.opponent === 'ai';
+  const aiDiff = params.aiDifficulty || 'normal';
+  const hashQuery = location.hash.split('?')[1] || '';
+  const auto = /(^|&)demo=auto(?:&|$)/.test(hashQuery);
+  const show = /(^|&)demo=show(?:&|$)/.test(hashQuery);
+  const ai = isAi && !auto && !show ? createAiController(aiDiff) : null;
   const clearModal = (): void => { const modal = ui.root.querySelector('.bt-pause-mask'); if (modal) modal.remove(); };
-  const resume = (): void => { if (paused) { clearModal(); events(engine.resume(performance.now())); } };
+  const resume = (): void => {
+    if (paused) {
+      const now = performance.now();
+      clearModal();
+      if (ai) ai.resume(now);
+      events(engine.resume(now));
+    }
+  };
   const pause = (): void => {
-    if (engine.state.status !== 'fighting' || paused || koStarted) return; events(engine.pause(performance.now()));
+    if (engine.state.status !== 'fighting' || paused || koStarted) return;
+    const now = performance.now();
+    if (ai) ai.pause(now);
+    events(engine.pause(now));
     const goOn = h('button', { class: 'btn btn-primary', type: 'button' }, '继续');
     const again = h('button', { class: 'btn btn-ghost', type: 'button' }, '重新开始');
     const home = h('button', { class: 'btn btn-ghost', type: 'button' }, '返回主页');
     const mask = h('div', { class: 'modal-mask bt-pause-mask' }, h('div', { class: 'modal bt-pause-modal' }, h('div', { class: 'bt-pause-kicker display' }, 'BATTLE PAUSED'), h('h2', null, '对战暂停'), h('p', null, '喘口气，准备好就继续。'), h('div', { class: 'actions' }, goOn, again, home)));
     ui.root.appendChild(mask); unbinds.push(onTap(goOn, resume)); unbinds.push(onTap(again, () => ctx.go('battle', params))); unbinds.push(onTap(home, () => ctx.go('home')));
   };
-  PLAYERS.forEach((p) => { ui.players[p].options.forEach((b, i) => unbinds.push(onTap(b, () => answer(p, i)))); unbinds.push(onTap(ui.players[p].superButton, () => release(p))); });
+  PLAYERS.forEach((p) => {
+    if (isAi && p === 'p2') return;
+    ui.players[p].options.forEach((b, i) => unbinds.push(onTap(b, () => answer(p, i))));
+    unbinds.push(onTap(ui.players[p].superButton, () => release(p)));
+  });
   unbinds.push(onTap(ui.pauseButton, pause));
   const keydown = (e: KeyboardEvent): void => {
     if (e.repeat) return; const key = e.key.toLowerCase();
     if (key === ' ' || key === 'escape') { e.preventDefault(); if (paused) resume(); else pause(); return; }
     const i1 = ['a', 's', 'd', 'f'].indexOf(key); const i2 = ['j', 'k', 'l', ';'].indexOf(key);
-    if (i1 >= 0) answer('p1', i1); else if (i2 >= 0) answer('p2', i2); else if (key === 'w') release('p1'); else if (key === 'p') release('p2');
+    if (i1 >= 0) answer('p1', i1);
+    else if (!isAi && i2 >= 0) answer('p2', i2);
+    else if (key === 'w') release('p1');
+    else if (!isAi && key === 'p') release('p2');
   };
   window.addEventListener('keydown', keydown);
   const updateTimer = (now: number): void => {
@@ -289,7 +319,19 @@ export const mountBattle: MountFn = (root, ctx, incoming: BattleParams | undefin
       if (remain <= 3000 && secs > 0 && secs !== view.lastTick) { view.lastTick = secs; replay(view.timerSeconds, 'bt-tick'); ctx.audio.play('tick'); }
     });
   };
-  const frame = (now: number): void => { if (disposed) return; events(engine.update(now)); updateTimer(now); raf = requestAnimationFrame(frame); };
+  const frame = (now: number): void => {
+    if (disposed) return;
+    events(engine.update(now));
+    if (ai && !paused && !koStarted && engine.state.status === 'fighting') {
+      const act = ai.update(engine.state, now);
+      if (act) {
+        if (act.type === 'super') release('p2');
+        else if (act.type === 'answer') answer('p2', act.optionIndex);
+      }
+    }
+    updateTimer(now);
+    raf = requestAnimationFrame(frame);
+  };
   raf = requestAnimationFrame(frame);
 
   const countdown = h('div', { class: 'bt-countdown display' }); ui.overlay.appendChild(countdown); ui.root.classList.add('bt-opening');
@@ -297,7 +339,6 @@ export const mountBattle: MountFn = (root, ctx, incoming: BattleParams | undefin
   later(() => showCount('3', 'countdown'), 1200); later(() => showCount('2', 'countdown'), 1900); later(() => showCount('1', 'countdown'), 2600); later(() => showCount('FIGHT!', 'fight'), 3300);
   later(() => { countdown.remove(); ui.root.classList.remove('bt-opening'); ctx.audio.startBgm(); events(engine.start(performance.now())); }, 3900);
 
-  const auto = /(^|&)demo=auto(?:&|$)/.test(location.hash.split('?')[1] || '');
   if (auto) {
     let turn = 0;
     const step = (): void => {
@@ -315,7 +356,6 @@ export const mountBattle: MountFn = (root, ctx, incoming: BattleParams | undefin
   }
   // 宣传片用（从 #home?demo=show 进来）：模拟两个真人的节奏——1.3～2.9 秒答一题，基础正确率约 78%，
   // 血量落后 300 以上的一方手感变好、领先 500 以上的一方容易失误，让比分咬住；大招满了 0.7～1.1 秒后放
-  const show = /(^|&)demo=show(?:&|$)/.test(location.hash.split('?')[1] || '');
   if (show) {
     const seedMatch = /(?:^|&)seed=(\d+)/.exec(location.hash.split('?')[1] || '');
     const rnd = mulberry32(seedMatch ? Number(seedMatch[1]) : 20261202);
