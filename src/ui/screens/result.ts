@@ -1,7 +1,9 @@
 import type { MountFn } from '../../app';
 import { CHARACTERS } from '../../characters';
+import { saveList } from '../../core/storage';
 import { DEFAULT_CONFIG, type BattleParams, type PlayerId, type ResultParams } from '../../core/types';
-import { h, onTap } from '../common/dom';
+import { buildReviewWords, validateForBattle } from '../../core/wordlist';
+import { h, onTap, uid } from '../common/dom';
 
 const DEMO: ResultParams = {
   battle: {
@@ -152,6 +154,26 @@ export const mountResult: MountFn = (root, ctx, params) => {
     ? '势均力敌，再来一局！'
     : playerLabel(winner, data.battle) + ' 获胜！';
 
+  let toastTimer = 0;
+  const showToast = (msg: string) => {
+    const old = root.querySelector('.toast');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    const t = h('div', { class: 'toast' }, msg);
+    root.appendChild(t);
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      if (t.parentNode) t.parentNode.removeChild(t);
+      toastTimer = 0;
+    }, 2400);
+  };
+
+  const review = buildReviewWords(
+    data.summary.players.p1.missedWords || [],
+    data.summary.players.p2.missedWords || [],
+    data.battle.words || [],
+  );
+  const canReview = review.missed.length > 0 && validateForBattle(review.words) === null;
+
   const again = h('button', { class: 'btn btn-primary sc-result-again', type: 'button' }, '再来一局');
   const setup = h('button', { class: 'btn btn-ghost', type: 'button' }, '换词表 / 换人');
   const home = h('button', { class: 'btn btn-ghost', type: 'button' }, '回主页');
@@ -168,6 +190,48 @@ export const mountResult: MountFn = (root, ctx, params) => {
     ctx.go('home');
   });
 
+  const footBtns: HTMLElement[] = [again];
+  if (canReview) {
+    const reviewBtn = h(
+      'button',
+      { class: 'btn sc-result-review', type: 'button' },
+      `错题强化战（${review.missed.length}词）`,
+    );
+    const saveMissBtn = h(
+      'button',
+      { class: 'btn btn-ghost sc-result-save-miss', type: 'button' },
+      '存为错题表',
+    ) as HTMLButtonElement;
+    onTap(reviewBtn, () => {
+      ctx.audio.play('tap');
+      ctx.go('battle', {
+        ...data.battle,
+        listName: data.battle.listName + ' · 错题强化',
+        words: review.words,
+      });
+    });
+    onTap(saveMissBtn, () => {
+      if (saveMissBtn.disabled) return;
+      ctx.audio.play('tap');
+      const now = Date.now();
+      saveList({
+        id: uid('miss-'),
+        name: '错题 · ' + data.battle.listName,
+        grade: '其他',
+        unit: '错题复习',
+        words: review.missed.slice(),
+        builtin: false,
+        createdAt: now,
+        updatedAt: now,
+      });
+      saveMissBtn.disabled = true;
+      saveMissBtn.textContent = '已存错题表';
+      showToast(`已保存 ${review.missed.length} 个错词到词表管理`);
+    });
+    footBtns.push(reviewBtn, saveMissBtn);
+  }
+  footBtns.push(setup, home);
+
   root.appendChild(h('div', { class: 'sc-win-burst' }));
   root.appendChild(
     h('div', { class: 'sc-result-head' },
@@ -182,6 +246,10 @@ export const mountResult: MountFn = (root, ctx, params) => {
     ),
   );
   root.appendChild(
-    h('div', { class: 'sc-result-foot' }, again, setup, home),
+    h('div', { class: 'sc-result-foot' }, footBtns),
   );
+
+  return () => {
+    if (toastTimer) window.clearTimeout(toastTimer);
+  };
 };
