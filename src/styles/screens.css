@@ -698,13 +698,25 @@
   z-index: 3;
 }
 .sc-result-foot .btn {
-  margin-left: 18px;
-  margin-right: 18px;
+  margin-left: 12px;
+  margin-right: 12px;
 }
 .sc-result-again {
-  min-width: 360px;
-  min-height: 108px;
-  font-size: 44px;
+  min-width: 280px;
+  min-height: 100px;
+  font-size: 40px;
+}
+.sc-result-review {
+  min-width: 340px;
+  min-height: 100px;
+  font-size: 36px;
+  color: #161822;
+  background: linear-gradient(135deg, #ffd23f 0%, #ff9f1c 100%);
+  box-shadow: 0 0 26px rgba(255, 210, 63, 0.35);
+}
+.sc-result-save-miss:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 /* ---------- 动画 ---------- */

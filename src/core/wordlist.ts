@@ -158,3 +158,69 @@ export function validateForBattle(words: WordEntry[]): string | null {
   }
   return null;
 }
+
+export interface ReviewWordResult {
+  /** 可直接用于对战的词表（去重错词，不足 4 词时自动从原词表补足） */
+  words: WordEntry[];
+  /** 合并去重后的纯错词列表 */
+  missed: WordEntry[];
+  /** 是否为满足四选一而从原词表补足了词条 */
+  padded: boolean;
+}
+
+export function buildReviewWords(
+  p1Missed: WordEntry[],
+  p2Missed: WordEntry[],
+  sourceWords: WordEntry[],
+): ReviewWordResult {
+  const missed: WordEntry[] = [];
+  const seenEn = new Set<string>();
+  const seenZh = new Set<string>();
+
+  const addMissed = (list: WordEntry[]) => {
+    for (let i = 0; i < list.length; i++) {
+      const w = list[i];
+      if (!w || !w.en || !w.zh) continue;
+      const key = w.en.toLowerCase();
+      if (seenEn.has(key)) continue;
+      seenEn.add(key);
+      seenZh.add(w.zh);
+      missed.push({ en: w.en, zh: w.zh });
+    }
+  };
+
+  addMissed(p1Missed || []);
+  addMissed(p2Missed || []);
+
+  if (missed.length === 0) {
+    return { words: [], missed: [], padded: false };
+  }
+
+  const words: WordEntry[] = missed.slice();
+  if (validateForBattle(words) === null) {
+    return { words, missed, padded: false };
+  }
+
+  const src = sourceWords || [];
+  // 第一轮：优先补入 en 和 zh 都未出现过的词条
+  for (let i = 0; i < src.length && validateForBattle(words) !== null; i++) {
+    const w = src[i];
+    if (!w || !w.en || !w.zh) continue;
+    const key = w.en.toLowerCase();
+    if (seenEn.has(key) || seenZh.has(w.zh)) continue;
+    seenEn.add(key);
+    seenZh.add(w.zh);
+    words.push({ en: w.en, zh: w.zh });
+  }
+  // 第二轮：若仍不满足，补入 en 未出现过的词条
+  for (let i = 0; i < src.length && validateForBattle(words) !== null; i++) {
+    const w = src[i];
+    if (!w || !w.en || !w.zh) continue;
+    const key = w.en.toLowerCase();
+    if (seenEn.has(key)) continue;
+    seenEn.add(key);
+    words.push({ en: w.en, zh: w.zh });
+  }
+
+  return { words, missed, padded: words.length > missed.length };
+}

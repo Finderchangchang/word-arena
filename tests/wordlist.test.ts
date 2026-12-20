@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseWordText, serializeWords, validateForBattle } from '../src/core/wordlist';
+import { buildReviewWords, parseWordText, serializeWords, validateForBattle } from '../src/core/wordlist';
 import { SAMPLE_LISTS } from '../src/data/samples';
 
 describe('parseWordText', () => {
@@ -133,5 +133,54 @@ describe('SAMPLE_LISTS', () => {
     ]) {
       expect(ens).toContain(need);
     }
+  });
+});
+
+describe('buildReviewWords', () => {
+  const source = [
+    { en: 'always', zh: '总是' },
+    { en: 'usually', zh: '通常' },
+    { en: 'often', zh: '经常' },
+    { en: 'sometimes', zh: '有时' },
+    { en: 'never', zh: '从不' },
+  ];
+
+  it('returns empty when both players have no missed words', () => {
+    const r = buildReviewWords([], [], source);
+    expect(r.missed).toEqual([]);
+    expect(r.words).toEqual([]);
+    expect(r.padded).toBe(false);
+  });
+
+  it('merges and deduplicates missed words case-insensitively keeping order', () => {
+    const r = buildReviewWords(
+      [
+        { en: 'Always', zh: '总是' },
+        { en: 'often', zh: '经常' },
+      ],
+      [
+        { en: 'always', zh: '总是' },
+        { en: 'usually', zh: '通常' },
+        { en: 'never', zh: '从不' },
+      ],
+      source,
+    );
+    expect(r.missed.map((w) => w.en)).toEqual(['Always', 'often', 'usually', 'never']);
+    expect(r.words.length).toBe(4);
+    expect(r.padded).toBe(false);
+    expect(validateForBattle(r.words)).toBeNull();
+  });
+
+  it('pads from source words when fewer than 4 missed words exist', () => {
+    const r = buildReviewWords(
+      [{ en: 'often', zh: '经常' }],
+      [{ en: 'never', zh: '从不' }],
+      source,
+    );
+    expect(r.missed.map((w) => w.en)).toEqual(['often', 'never']);
+    expect(r.words.length).toBe(4);
+    expect(r.padded).toBe(true);
+    expect(validateForBattle(r.words)).toBeNull();
+    expect(r.words.map((w) => w.en)).toEqual(['often', 'never', 'always', 'usually']);
   });
 });
