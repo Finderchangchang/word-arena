@@ -440,6 +440,21 @@
 .sc-name-input:focus {
   border-color: var(--gold);
 }
+.sc-name-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.sc-opponent-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.sc-ai-diff-row {
+  margin-left: 20px;
+}
+.sc-hidden {
+  display: none;
+}
 
 .sc-setup-foot {
   position: absolute;

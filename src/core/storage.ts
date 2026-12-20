@@ -1,5 +1,12 @@
 import { SAMPLE_LISTS } from '../data/samples';
-import { DEFAULT_CONFIG, type CharacterId, type Settings, type WordList } from './types';
+import {
+  DEFAULT_CONFIG,
+  type AiDifficulty,
+  type CharacterId,
+  type OpponentType,
+  type Settings,
+  type WordList,
+} from './types';
 
 const KEY_LISTS = 'wordarena.lists.v1';
 const KEY_SETTINGS = 'wordarena.settings.v1';
@@ -8,6 +15,14 @@ const memStore: Record<string, string> = {};
 
 function isCharId(v: unknown): v is CharacterId {
   return v === 'blaze' || v === 'frost' || v === 'volt' || v === 'titan';
+}
+
+function isOpponentType(v: unknown): v is OpponentType {
+  return v === 'human' || v === 'ai';
+}
+
+function isAiDifficulty(v: unknown): v is AiDifficulty {
+  return v === 'easy' || v === 'normal' || v === 'hard';
 }
 
 function readKey(key: string): string | null {
@@ -52,6 +67,8 @@ function defaultSettings(): Settings {
     names: { p1: '', p2: '' },
     muted: false,
     bgm: true,
+    opponent: 'human',
+    aiDifficulty: 'normal',
   };
 }
 
@@ -163,6 +180,8 @@ export function loadSettings(): Settings {
     if (!p || typeof p !== 'object') return d;
     if (typeof p.muted === 'boolean') d.muted = p.muted;
     if (typeof p.bgm === 'boolean') d.bgm = p.bgm;
+    if (isOpponentType(p.opponent)) d.opponent = p.opponent;
+    if (isAiDifficulty(p.aiDifficulty)) d.aiDifficulty = p.aiDifficulty;
     if (p.lastListId === null || typeof p.lastListId === 'string') d.lastListId = p.lastListId;
     if (p.names && typeof p.names === 'object') {
       if (typeof p.names.p1 === 'string') d.names.p1 = p.names.p1;

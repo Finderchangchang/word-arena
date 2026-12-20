@@ -1,4 +1,5 @@
 import type { MountFn } from '../../app';
+import { aiDisplayName } from '../../core/ai';
 import { CHARACTERS } from '../../characters';
 import { DEFAULT_CONFIG, type BattleParams, type PlayerId, type ResultParams } from '../../core/types';
 import { h, onTap } from '../common/dom';
@@ -58,6 +59,7 @@ const DEMO: ResultParams = {
 function playerLabel(id: PlayerId, battle: BattleParams): string {
   const n = (battle.names[id] || '').replace(/^\s+|\s+$/g, '');
   if (n) return n;
+  if (id === 'p2' && battle.opponent === 'ai') return aiDisplayName(battle.aiDifficulty || 'normal');
   return CHARACTERS[battle.chars[id]].nameZh;
 }
 
@@ -114,7 +116,7 @@ function scoreCard(id: PlayerId, data: ResultParams, isWinner: boolean, isDraw: 
           h('span', { class: 'sc-score-zh cn-strong' }, ch.nameZh),
           h('span', { class: 'sc-score-en display' }, ch.nameEn),
         ),
-        h('div', { class: 'sc-score-name' }, (battle.names[id] || '').trim() ? name : id.toUpperCase()),
+        h('div', { class: 'sc-score-name' }, (battle.names[id] || '').trim() || (id === 'p2' && battle.opponent === 'ai') ? name : id.toUpperCase()),
         h('div', { class: 'sc-acc-num display' }, pct(sum.accuracy)),
         h('div', { class: 'sc-acc-bar' }, accFill),
         h('div', { class: 'sc-score-stats' },
